@@ -1,0 +1,56 @@
+/* 让元素声明的宽度包含内边距和边框，便于控制布局。 */
+* { box-sizing: border-box; }
+/* 设置整页背景、文字颜色和字体。 */
+body {
+  margin: 0;
+  background: #0b1425;
+  color: #e7eef8;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+/* 限制页面最大宽度并居中，四周保留空隙。 */
+.dashboard { max-width: 1200px; margin: auto; padding: 32px 24px; }
+/* Flex 布局让标题与演示标记横向排列。 */
+header { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+/* 设置主标题和区域标题大小。 */
+h1 { font-size: 28px; }
+h2 { font-size: 20px; }
+/* 说明文字使用较柔和的颜色，并增加行距。 */
+p, li { color: #aebed3; line-height: 1.8; }
+/* 页眉英文标签与模拟演示标记的装饰样式。 */
+.eyebrow { color: #57d4cd; letter-spacing: 3px; }
+.badge { padding: 8px 16px; background: #173b44; color: #77e4dd; border-radius: 20px; white-space: nowrap; }
+/* Grid 将三张信息卡片分成等宽的三列。 */
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0; }
+/* 信息卡片和内容面板共用背景、边框、内边距与圆角。 */
+.metrics article, .panel { padding: 24px; background: #152238; border: 1px solid #2c3c54; border-radius: 14px; }
+/* 卡片标签与数值各占一行，突出下方数值。 */
+.metrics span { display: block; color: #aebed3; }
+.metrics strong { display: block; margin-top: 12px; font-size: 24px; }
+/* 主体分为两列，左侧宽度约为右侧的两倍。 */
+.workspace { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+/* 视频占位区域；grid 的 place-items 将提示文字居中。 */
+.video-placeholder { min-height: 280px; display: grid; place-items: center; padding: 20px; background: #080e19; border: 1px dashed #45607d; color: #aebed3; }
+/* 按钮的颜色、尺寸、圆角，以及鼠标悬停时的手形指针。 */
+button { margin-top: 20px; padding: 12px 24px; border: 0; border-radius: 8px; background: #59d8ce; color: #09272d; cursor: pointer; font: inherit; }
+/* 当窗口宽度不超过 760px 时，改用单列布局以适应窄屏。 */
+@media (max-width: 760px) {
+  header { align-items: flex-start; flex-direction: column; }
+  .metrics, .workspace { grid-template-columns: 1fr; }
+}
+/* 本地视频播放器：保持原始比例，不裁掉作业画面。 */
+.local-video { display: block; width: 100%; max-height: 560px; aspect-ratio: 16 / 9; object-fit: contain; background: #080e19; border-radius: 8px; }
+.video-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.video-actions button { margin: 0; }
+.file-picker { position: relative; display: inline-block; padding: 12px 24px; background: #59d8ce; color: #09272d; border-radius: 8px; cursor: pointer; overflow: hidden; }
+.file-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-picker:focus-within { outline: 3px solid #e7eef8; outline-offset: 3px; }
+button.secondary { background: #293e58; color: #e7eef8; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.file-name { overflow-wrap: anywhere; }
+.video-error { color: #ffb39e; }
+.workspace > * { min-width: 0; }
+
+/* 高亮当前的视频来源入口。 */
+.video-actions button.selected { outline: 2px solid #e7eef8; outline-offset: 3px; }
+
+[hidden] { display: none !important; }
