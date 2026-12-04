@@ -1,0 +1,512 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>电安智瞳 · Mac开发教程</title><style>body{margin:0;background:#f2f5fa;color:#203047;font:16px/1.8 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}main{max-width:960px;margin:auto;padding:48px 24px}header{background:#102b4a;color:white;padding:32px;border-radius:20px}h1{margin:6px 0;font-size:32px}h2{color:#123d62}section{background:white;margin-top:22px;padding:26px 32px;border-radius:16px}table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:12px;border-bottom:1px solid #dce4ed}code,pre{background:#edf2f7;border-radius:6px}pre{padding:16px;overflow:auto}small{color:#64758b}.tag{color:#a45d00;font-weight:600}header small{color:#bdcde0}</style></head><body><main><header><small>PowerSafe AI / macOS / 操作教程</small><h1>电安智瞳 · Mac开发教程</h1><p>按步骤准备开发环境、启动 Vue 项目并维护双平台教程。</p></header><nav aria-label="教程目录" style="background:white;padding:24px 32px;border-radius:16px;margin-top:22px"><h2>教程目录</h2><ol><li><a href="#t01">T01 · 检查开发环境</a></li><li><a href="#t02">T02 · 创建并启动 Vue 3 项目</a></li><li><a href="#t03">T03 · 维护 Mac 与 Windows 教程</a></li><li><a href="#t04">T04 · 把欢迎页改成电安智瞳首页</a></li><li><a href="#t05">T05 · 把交互演示加入 Vue 项目</a></li><li><a href="#t06">T06 · 本地视频与连接摄像头</a></li></ol><p>按 T01 → T06 阅读。各章完整代码对应不同阶段，做到后面的章节时替换指定文件，不要再用前面的版本覆盖。</p></nav>
+<section id="t01"><h2>T01 · 检查开发环境</h2><p>打开 Mac 的“终端”，逐条输入下面的命令。每输入一条，按回车查看结果。</p><pre><code># 查看 Node.js 版本，确认可以运行 JavaScript 开发工具
+node -v
+# 查看 npm 版本，npm 用来安装项目依赖和运行脚本
+npm -v
+# 查看 Git 版本，Git 用来管理代码修改历史
+git --version</code></pre><p>命令能输出版本号，即可继续检查项目目录。如果提示 command not found，先安装对应工具，然后重新打开终端再检查。Node.js 安装时会一并安装 npm；Git 可通过 Apple 命令行工具安装。</p><p>安装 Git 所需的 Apple 命令行工具时，在终端输入以下命令，并按照系统提示操作：</p><pre><code># 打开 Apple 命令行工具安装提示；仅在需要安装这些工具时执行
+xcode-select --install</code></pre></section>
+<section id="t02"><h2>T02 · 创建并启动 Vue 3 项目</h2><h3>1. 进入项目根目录</h3><pre><code># 创建项目根目录；目录已存在时保留原内容
+mkdir -p ~/PowerSafeAI
+# 进入项目根目录
+cd ~/PowerSafeAI
+# 列出当前目录中的文件，包括隐藏文件
+ls -la</code></pre><h3>2. 检查是否已有项目</h3><pre><code># 检查项目文件夹中的内容
+ls -la ~/PowerSafeAI/powersafe-ai
+# 检查是否存在项目依赖与脚本配置文件
+ls ~/PowerSafeAI/powersafe-ai/package.json</code></pre><p>如果能看到 package.json，跳过初始化命令，继续安装依赖。如果 powersafe-ai 文件夹不存在，先进入 ~/PowerSafeAI，再执行下面的命令创建 Vue + TypeScript 项目。@latest 表示使用最新的 create-vite 初始化工具，vue-ts 表示 Vue + TypeScript 模板：</p><pre><code># 进入项目根目录
+cd ~/PowerSafeAI
+# 创建名为 powersafe-ai 的 Vue + TypeScript 项目；仅在该目录不存在时执行
+npm create vite@latest powersafe-ai -- --template vue-ts</code></pre><p>根据终端提示确认操作。若目录已经存在却没有 package.json，先查看里面的文件，找到真正包含 package.json 的项目目录；不要直接在已有目录中覆盖创建项目。</p><h3>3. 安装依赖</h3><pre><code># 进入 Vue 项目目录，后续 npm 命令在这里执行
+cd ~/PowerSafeAI/powersafe-ai
+# 根据 package.json 安装项目所需的依赖
+npm install</code></pre><p>等待安装结束。若终端出现错误，先处理错误，再启动项目。</p><h3>4. 启动开发服务</h3><pre><code># 启动开发服务；保持这个终端运行，使用终端显示的地址访问页面
+npm run dev</code></pre><p>保持这个终端窗口打开，在浏览器中访问终端 Local 后显示的地址。以终端实际输出为准，不要固定使用某个端口。</p><h3>5. 检查页面</h3><p>确认浏览器能显示 Vue 页面，终端没有启动错误。尝试修改 src/App.vue 并保存，观察页面是否随之更新。停止服务时，在运行服务的终端按 Control + C。</p><h3>遇到 ENOENT / 找不到 package.json 怎么办？</h3><pre><code># 显示当前所在目录，检查是否进入了正确的项目位置
+pwd
+# 列出当前目录中的文件，包括隐藏文件
+ls -la
+# 确认当前目录包含 package.json
+ls package.json</code></pre><p>确认当前目录包含 package.json，再执行 npm install 或 npm run dev。cd 成功只表示文件夹存在，并不表示它就是 Vue 项目目录。</p></section>
+<section id="t03"><h2>T03 · 维护 Mac 与 Windows 教程</h2><h3>1. 建立教程和记录目录</h3><p>另开一个终端窗口，输入：</p><pre><code># 进入项目根目录
+cd ~/PowerSafeAI
+# 创建教程目录和开发记录目录
+mkdir -p tutorials development-records</code></pre><h3>2. 统一编写公共内容</h3><p>将任务目标、代码说明、操作顺序和检查方法放入统一的教程源文件。涉及终端命令、路径和快捷键时，分别编写 Mac 与 Windows 内容。</p><h3>3. 编写双平台生成脚本</h3><p>让脚本读取统一源文件，分别套用 Mac 和 Windows 页面模板，并输出以下两个文件：</p><p><small>下面是两份教程的输出位置，不是需要执行的命令：</small></p><pre>tutorials/电安智瞳-Mac开发教程.html
+tutorials/电安智瞳-Windows开发教程.html</pre><p>生成脚本需要先编写，再运行。编写时统一维护公共内容，只在平台差异处使用不同的命令；不要把 Mac 命令直接复制成 Windows 操作步骤。</p><h3>4. 每次修改后检查两份页面</h3><ol><li>更新教程源文件中的操作步骤与代码说明。</li><li>运行编写好的生成脚本，重新生成两份 HTML。</li><li>分别打开 Mac 和 Windows 页面，检查文字、命令、路径和排版。</li><li>按教程实际执行对应平台的步骤，修正不能复现的内容。</li></ol><p>在生成脚本建立之前，修改教程时应分别检查两份 HTML，确保公共步骤一致。</p></section><section id="t04"><h2>T04 · 把欢迎页改成电安智瞳首页</h2>
+<p>先做一个能显示、能点击的演示首页，再逐步接入摄像头和识别模型。下面的代码是教学用界面，不提供真实的作业安全判断。</p>
+<h3>1. 打开运行中的项目页面</h3><p>保持 Vite 所在的终端窗口打开，在浏览器访问终端 Local 后的地址，例如 <a href="http://localhost:5173/" target="_blank" rel="noopener">http://localhost:5173/</a>。如果创建项目时已经自动启动服务，就不必重复安装或启动。</p>
+<h3>2. 用编辑器打开项目文件夹</h3><p>打开 VS Code，选择“文件 → 打开文件夹”，按 Command + Shift + G，输入下面的路径并打开：</p><p><small>下面是要在“前往文件夹”中输入的项目路径，不是终端命令：</small></p><pre>~/PowerSafeAI/powersafe-ai</pre><p>在左侧文件列表中展开 src。修改前，把 App.vue 和 style.css 各复制一份到项目外的备份文件夹；如果里面已有自己的代码，先保留再操作。</p>
+<h3>3. 替换 src/App.vue</h3><p>打开 src/App.vue，选中全部内容，替换成下面的代码，然后按 Command + S 保存。代码中 ref 保存按钮状态，点击按钮时，Vue 会同步更新页面上的文字。</p><pre><code>&lt;script setup lang=&quot;ts&quot;&gt;
+// setup 中定义的变量和方法可以直接在下方模板中使用；lang=&quot;ts&quot; 启用 TypeScript。
+// 从 Vue 导入 ref，用它创建能触发页面更新的响应式变量。
+import { ref } from &#x27;vue&#x27;
+
+// false 表示演示停止，true 表示演示运行；这只是界面状态，不控制真实设备。
+const monitoring = ref(false)
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;!-- template 描述页面结构；class 对应 style.css 中的样式。 --&gt;
+  &lt;main class=&quot;dashboard&quot;&gt;
+    &lt;!-- 顶部区域：项目名称、说明和模拟演示标记。 --&gt;
+    &lt;header&gt;
+      &lt;div&gt;
+        &lt;p class=&quot;eyebrow&quot;&gt;POWER SAFE AI&lt;/p&gt;
+        &lt;h1&gt;电安智瞳 · 电力作业监测&lt;/h1&gt;
+        &lt;p&gt;教学演示：先搭建界面，再接入视频与识别功能。&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;span class=&quot;badge&quot;&gt;模拟演示&lt;/span&gt;
+    &lt;/header&gt;
+
+    &lt;!-- 三张信息卡片：设备、模型，以及可以变化的演示状态。 --&gt;
+    &lt;section class=&quot;metrics&quot;&gt;
+      &lt;article&gt;&lt;span&gt;视频设备&lt;/span&gt;&lt;strong&gt;未接入&lt;/strong&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;span&gt;识别模型&lt;/span&gt;&lt;strong&gt;未接入&lt;/strong&gt;&lt;/article&gt;
+      &lt;!-- 双花括号显示变量结果；三元表达式根据 monitoring 选择文字。 --&gt;
+      &lt;article&gt;&lt;span&gt;演示状态&lt;/span&gt;&lt;strong&gt;{{ monitoring ? &#x27;运行中&#x27; : &#x27;已停止&#x27; }}&lt;/strong&gt;&lt;/article&gt;
+    &lt;/section&gt;
+
+    &lt;!-- 主体区域：左侧画面占位，右侧作业流程说明。 --&gt;
+    &lt;section class=&quot;workspace&quot;&gt;
+      &lt;article class=&quot;panel&quot;&gt;
+        &lt;h2&gt;作业画面&lt;/h2&gt;
+        &lt;div class=&quot;video-placeholder&quot;&gt;视频预览区域 · 暂无视频输入&lt;/div&gt;
+        &lt;!-- @click 监听点击；取反运算 ! 在 true 和 false 之间切换。 --&gt;
+        &lt;button @click=&quot;monitoring = !monitoring&quot;&gt;
+          {{ monitoring ? &#x27;停止演示&#x27; : &#x27;启动演示&#x27; }}
+        &lt;/button&gt;
+        &lt;p&gt;按钮仅切换演示状态，不执行真实监测或危险识别。&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;!-- 侧栏仅用于展示流程占位内容，尚未实现流程识别。 --&gt;
+      &lt;aside class=&quot;panel&quot;&gt;
+        &lt;h2&gt;作业流程&lt;/h2&gt;
+        &lt;ol&gt;
+          &lt;li&gt;准备作业&lt;/li&gt;
+          &lt;li&gt;验电&lt;/li&gt;
+          &lt;li&gt;装设接地线&lt;/li&gt;
+          &lt;li&gt;开展作业&lt;/li&gt;
+        &lt;/ol&gt;
+        &lt;p&gt;流程仅用于界面占位，后续按具体作业规程配置。&lt;/p&gt;
+      &lt;/aside&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+&lt;/template&gt;</code></pre>
+<h3>4. 替换 src/style.css</h3><p>打开 src/style.css，选中全部内容，替换成下面的样式并保存。src/main.ts 已负责引入这个文件，无需修改它。</p><pre><code>/* 让元素声明的宽度包含内边距和边框，便于控制布局。 */
+* { box-sizing: border-box; }
+/* 设置整页背景、文字颜色和字体。 */
+body {
+  margin: 0;
+  background: #0b1425;
+  color: #e7eef8;
+  font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, sans-serif;
+}
+/* 限制页面最大宽度并居中，四周保留空隙。 */
+.dashboard { max-width: 1200px; margin: auto; padding: 32px 24px; }
+/* Flex 布局让标题与演示标记横向排列。 */
+header { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+/* 设置主标题和区域标题大小。 */
+h1 { font-size: 28px; }
+h2 { font-size: 20px; }
+/* 说明文字使用较柔和的颜色，并增加行距。 */
+p, li { color: #aebed3; line-height: 1.8; }
+/* 页眉英文标签与模拟演示标记的装饰样式。 */
+.eyebrow { color: #57d4cd; letter-spacing: 3px; }
+.badge { padding: 8px 16px; background: #173b44; color: #77e4dd; border-radius: 20px; white-space: nowrap; }
+/* Grid 将三张信息卡片分成等宽的三列。 */
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0; }
+/* 信息卡片和内容面板共用背景、边框、内边距与圆角。 */
+.metrics article, .panel { padding: 24px; background: #152238; border: 1px solid #2c3c54; border-radius: 14px; }
+/* 卡片标签与数值各占一行，突出下方数值。 */
+.metrics span { display: block; color: #aebed3; }
+.metrics strong { display: block; margin-top: 12px; font-size: 24px; }
+/* 主体分为两列，左侧宽度约为右侧的两倍。 */
+.workspace { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+/* 视频占位区域；grid 的 place-items 将提示文字居中。 */
+.video-placeholder { min-height: 280px; display: grid; place-items: center; padding: 20px; background: #080e19; border: 1px dashed #45607d; color: #aebed3; }
+/* 按钮的颜色、尺寸、圆角，以及鼠标悬停时的手形指针。 */
+button { margin-top: 20px; padding: 12px 24px; border: 0; border-radius: 8px; background: #59d8ce; color: #09272d; cursor: pointer; font: inherit; }
+/* 当窗口宽度不超过 760px 时，改用单列布局以适应窄屏。 */
+@media (max-width: 760px) {
+  header { align-items: flex-start; flex-direction: column; }
+  .metrics, .workspace { grid-template-columns: 1fr; }
+}</code></pre>
+<h3>5. 回到浏览器检查效果</h3><ol><li>查看欢迎页是否变成“电安智瞳 · 电力作业监测”首页；如果没有变化，先确认文件已保存，再刷新项目页面。</li><li>点击“启动演示”，检查演示状态是否变成“运行中”，按钮是否变成“停止演示”。再次点击，检查能否恢复。</li><li>缩窄浏览器窗口，检查卡片和作业画面是否自动变成单列。</li><li>如果出现错误遮罩，检查是否完整复制代码，并查看编辑器中标红的位置。</li></ol>
+<h3>6. 检查项目能否打包</h3><p>另开一个终端窗口，输入以下命令，不要关闭正在运行 Vite 的窗口：</p><pre><code># 进入 Vue 项目目录，后续 npm 命令在这里执行
+cd ~/PowerSafeAI/powersafe-ai
+# 先执行类型检查，再生成用于部署的 dist 文件
+npm run build</code></pre><p>等待命令结束，检查是否有类型或构建错误。打包文件会输出到 dist 目录。若有错误，先按照提示的文件名和行号修正，再重新执行。</p>
+<h3>7. 查看本教程的修改</h3><p>项目页面和 HTML 教程是两个页面。查看教程时，切回“电安智瞳 · Mac开发教程”标签并刷新；查看首页效果时，切回 localhost 的项目标签。</p>
+<p>接下来可以把首页拆成独立组件，再添加视频输入和模拟告警；每一步先检查显示和交互，再接入真实数据。</p></section><section id="t05"><h2>T05 · 把交互演示加入 Vue 项目</h2>
+<p>本节将上面的 HTML 演示改写成 Vue 组件。按下面的方法替换两个文件，项目页面即可提供启动、暂停、流程推进、告警、解除和重置功能。无需另外安装依赖。</p>
+<h3>1. 打开项目并备份文件</h3><p>在 VS Code 中打开 <code>~/PowerSafeAI/powersafe-ai</code>。将 <code>src/App.vue</code> 和 <code>src/style.css</code> 复制到项目外的备份目录。</p><p>下面两段代码分别是完整文件内容。使用 T05 时，替换 T04 的简单首页代码，不要把两个 template 或 script 拼在一起，也不要把教程页面里的普通 JavaScript 直接粘贴到 Vue 模板中。</p>
+<h3>2. 完整替换 src/App.vue</h3><p>在左侧打开 <code>src/App.vue</code>，按 Command + A 全选，粘贴以下完整代码，按 Command + S 保存。</p><pre><code>&lt;script setup lang=&quot;ts&quot;&gt;
+// ref 保存可变化的数据，computed 根据这些数据自动计算页面文字。
+import { computed, ref } from &#x27;vue&#x27;
+
+const steps = [&#x27;准备作业&#x27;, &#x27;验电&#x27;, &#x27;装设接地线&#x27;, &#x27;开展作业&#x27;]
+const running = ref(false) // 是否正在演示
+const step = ref(-1) // -1 表示还没启动，0～3 对应四个示例步骤
+const warning = ref(false) // 是否存在模拟告警
+const events = ref&lt;string[]&gt;([]) // 最近的操作事件
+
+const status = computed(() =&gt; running.value ? &#x27;模拟演示中&#x27; : step.value &lt; 0 ? &#x27;演示未启动&#x27; : &#x27;演示已暂停&#x27;)
+const currentStep = computed(() =&gt; steps[step.value] ?? &#x27;等待启动&#x27;)
+const message = computed(() =&gt; {
+  if (warning.value) return &#x27;模拟告警：未戴安全帽，请先解除模拟告警再推进步骤。&#x27;
+  if (!running.value) return step.value &lt; 0 ? &#x27;点击“启动演示”开始体验。&#x27; : &#x27;演示已暂停，点击“继续演示”恢复。&#x27;
+  return step.value === steps.length - 1 ? &#x27;已到示例流程最后一步，可重置后重新演示。&#x27; : &#x27;可切换步骤或触发模拟告警。&#x27;
+})
+
+// 在脚本里读写 ref 使用 .value；在模板中 Vue 会自动读取。
+function addEvent(text: string) {
+  events.value.unshift(`${new Date().toLocaleTimeString(&#x27;zh-CN&#x27;)} · ${text}`)
+  events.value = events.value.slice(0, 20) // 只保留最近 20 条事件
+}
+function toggleRunning() {
+  running.value = !running.value
+  if (step.value &lt; 0) step.value = 0
+  addEvent(running.value ? &#x27;启动 / 继续模拟演示&#x27; : &#x27;暂停模拟演示&#x27;)
+}
+function nextStep() {
+  // 除了禁用按钮，也在方法中检查，防止不符合条件时推进。
+  if (!running.value || warning.value || step.value &gt;= steps.length - 1) return
+  step.value++
+  addEvent(`切换到：${currentStep.value}`)
+}
+function triggerWarning() {
+  if (!running.value || warning.value) return
+  warning.value = true
+  addEvent(&#x27;触发模拟告警：未戴安全帽&#x27;)
+}
+function clearWarning() {
+  if (!running.value || !warning.value) return
+  warning.value = false
+  addEvent(&#x27;解除模拟告警&#x27;)
+}
+function resetDemo() {
+  running.value = false
+  step.value = -1
+  warning.value = false
+  events.value = []
+  addEvent(&#x27;重置演示&#x27;)
+}
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;main class=&quot;dashboard&quot;&gt;
+    &lt;header class=&quot;page-header&quot;&gt;
+      &lt;div&gt;&lt;p class=&quot;eyebrow&quot;&gt;POWER SAFE AI&lt;/p&gt;&lt;h1&gt;电安智瞳 · 电力作业模拟&lt;/h1&gt;&lt;/div&gt;
+      &lt;span class=&quot;badge&quot;&gt;模拟演示&lt;/span&gt;
+    &lt;/header&gt;
+    &lt;p&gt;数据由本页模拟，不连接摄像头或识别模型，不用于实际作业判断。&lt;/p&gt;
+    &lt;!-- :class 根据 running 添加动画样式；双花括号显示计算结果。 --&gt;
+    &lt;section class=&quot;demo-screen&quot; :class=&quot;{ &#x27;demo-running&#x27;: running }&quot;&gt;
+      &lt;div class=&quot;demo-top&quot;&gt;&lt;h2&gt;交互演示 · 电力作业模拟&lt;/h2&gt;&lt;span class=&quot;demo-status&quot;&gt;{{ status }}&lt;/span&gt;&lt;/div&gt;
+      &lt;div class=&quot;demo-grid&quot;&gt;
+        &lt;div class=&quot;demo-camera&quot;&gt;
+          &lt;div class=&quot;scan&quot;&gt;&lt;/div&gt;
+          &lt;!-- SVG 绘制作业人员示意骨架，并非真实识别结果。 --&gt;
+          &lt;svg viewBox=&quot;0 0 180 230&quot; role=&quot;img&quot; aria-label=&quot;模拟作业人员骨架&quot;&gt;
+            &lt;g stroke=&quot;#6ae5d4&quot; stroke-width=&quot;5&quot; fill=&quot;none&quot; stroke-linecap=&quot;round&quot;&gt;
+              &lt;circle cx=&quot;90&quot; cy=&quot;38&quot; r=&quot;22&quot; /&gt;
+              &lt;path d=&quot;M90 60V135 M90 78L48 110L25 85 M90 78L132 110L155 85 M90 135L58 193 M90 135L122 193&quot; /&gt;
+            &lt;/g&gt;
+            &lt;g fill=&quot;#fff&quot;&gt;&lt;circle cx=&quot;90&quot; cy=&quot;78&quot; r=&quot;5&quot; /&gt;&lt;circle cx=&quot;48&quot; cy=&quot;110&quot; r=&quot;5&quot; /&gt;&lt;circle cx=&quot;132&quot; cy=&quot;110&quot; r=&quot;5&quot; /&gt;&lt;circle cx=&quot;90&quot; cy=&quot;135&quot; r=&quot;5&quot; /&gt;&lt;/g&gt;
+            &lt;path d=&quot;M52 24Q90 -6 128 24&quot; stroke=&quot;#ffce68&quot; stroke-width=&quot;8&quot; fill=&quot;none&quot; /&gt;
+          &lt;/svg&gt;
+          &lt;span class=&quot;demo-caption&quot;&gt;示意骨架 · 非真实视频与识别结果&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;aside class=&quot;demo-side&quot;&gt;
+          &lt;h3&gt;示例作业流程&lt;/h3&gt;
+          &lt;!-- v-for 生成流程列表，active 高亮当前步骤。 --&gt;
+          &lt;ol&gt;&lt;li v-for=&quot;(name, index) in steps&quot; :key=&quot;name&quot; :class=&quot;{ active: index === step }&quot;&gt;{{ name }}&lt;/li&gt;&lt;/ol&gt;
+          &lt;p&gt;当前步骤：{{ currentStep }}&lt;/p&gt;
+          &lt;p&gt;流程为教学示意，具体作业应按适用规程配置。&lt;/p&gt;
+        &lt;/aside&gt;
+      &lt;/div&gt;
+      &lt;!-- @click 绑定操作方法；:disabled 根据状态禁用按钮。 --&gt;
+      &lt;div class=&quot;demo-controls&quot;&gt;
+        &lt;button class=&quot;primary&quot; @click=&quot;toggleRunning&quot;&gt;{{ running ? &#x27;暂停演示&#x27; : step &lt; 0 ? &#x27;启动演示&#x27; : &#x27;继续演示&#x27; }}&lt;/button&gt;
+        &lt;button :disabled=&quot;!running || warning || step === steps.length - 1&quot; @click=&quot;nextStep&quot;&gt;下一步&lt;/button&gt;
+        &lt;button class=&quot;danger&quot; :disabled=&quot;!running || warning&quot; @click=&quot;triggerWarning&quot;&gt;模拟未戴安全帽&lt;/button&gt;
+        &lt;button :disabled=&quot;!running || !warning&quot; @click=&quot;clearWarning&quot;&gt;解除模拟告警&lt;/button&gt;
+        &lt;button @click=&quot;resetDemo&quot;&gt;重置&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;demo-alert&quot; :class=&quot;{ warning }&quot; role=&quot;status&quot; aria-live=&quot;polite&quot;&gt;{{ message }}&lt;/div&gt;
+      &lt;h3&gt;演示事件&lt;/h3&gt;
+      &lt;ul class=&quot;demo-log&quot;&gt;
+        &lt;li v-if=&quot;events.length === 0&quot;&gt;等待操作。&lt;/li&gt;
+        &lt;li v-for=&quot;(event, index) in events&quot; :key=&quot;index&quot;&gt;{{ event }}&lt;/li&gt;
+      &lt;/ul&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+&lt;/template&gt;
+</code></pre>
+<h3>3. 完整替换 src/style.css</h3><p>同样打开 <code>src/style.css</code>，全选替换成下面的内容并保存。注释说明各部分的作用。</p><pre><code>/* 基础页面样式；替换旧样式，避免模板默认样式干扰布局。 */
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b1425; color: #edf5ff; font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, sans-serif; }
+.dashboard { max-width: 1200px; margin: auto; padding: 32px 24px; }
+.page-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+h1 { font-size: 28px; } h2 { font-size: 22px; }
+p { color: #bed0e2; line-height: 1.8; }
+.eyebrow { color: #6ae5d4; letter-spacing: 3px; }
+.badge { background: #173b44; color: #77e4dd; padding: 8px 16px; border-radius: 20px; }
+/* 演示台：两列布局、示意画面、状态与按钮。 */
+
+#interactive-demo{scroll-margin-top:20px}
+.demo-screen{background:#0b1728;color:#edf5ff;padding:24px;border-radius:14px}
+.demo-top,.demo-controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.demo-screen h3{color:#edf5ff;margin:0}
+.demo-screen p{color:#bed0e2}
+.demo-status{padding:5px 12px;border-radius:20px;background:#293c55}
+.demo-grid{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin:20px 0}
+.demo-camera{position:relative;min-height:280px;background:linear-gradient(135deg,#122f43,#08111e);border:1px solid #3a5670;border-radius:10px;display:grid;place-items:center;overflow:hidden}
+.demo-camera svg{width:180px;height:230px}
+.demo-camera .scan{position:absolute;width:100%;height:2px;background:#53ddd1;top:10%;opacity:0}
+/* 启动演示时显示扫描线；暂停时隐藏。 */
+.demo-running .scan{opacity:.8;animation:scan 3s linear infinite}
+@keyframes scan{50%{top:90%}
+}
+.demo-side{background:#17283e;border-radius:10px;padding:16px}
+.demo-side ol{padding-left:24px}
+.demo-side li{padding:6px;color:#9ab0c9}
+.demo-side li.active{color:#6ae5d4;font-weight:bold}
+.demo-controls button{border:0;border-radius:8px;padding:10px 14px;font:inherit;cursor:pointer;background:#dce8f5;color:#17324b}
+.demo-controls button.primary{background:#67dfcc}
+.demo-controls button.danger{background:#ffcfb8}
+.demo-controls button:disabled{opacity:.4;cursor:not-allowed}
+.demo-alert{padding:14px;border-radius:8px;background:#1a3a3c;margin-top:16px}
+.demo-alert.warning{background:#5a3024;color:#ffe0ca}
+.demo-log{max-height:150px;overflow:auto;padding-left:22px;font-size:14px;color:#bed0e2}
+.demo-caption{position:absolute;bottom:8px;left:14px;font-size:13px;color:#bed0e2}
+/* 窄屏下将画面与流程改为单列。 */
+@media(max-width:760px){.demo-grid{grid-template-columns:1fr}
+}
+/* 遵循系统的减少动态效果设置。 */
+@media(prefers-reduced-motion:reduce){.demo-running .scan{animation:none}
+}
+
+</code></pre>
+<h3>4. 确认 main.ts 引入样式</h3><p>打开 <code>src/main.ts</code>，确认存在下面一行。原有文件已经包含时，不要重复添加，其余内容保持原样。</p><pre><code>// 引入整页样式，让 App.vue 的 class 生效。
+import './style.css'</code></pre>
+<h3>5. 打开项目页面</h3><p>如果 Vite 终端仍在运行，直接切回终端 Local 后的项目地址，保存代码后页面会自动刷新。如果服务已停止，再在项目目录执行：</p><pre><code># 进入包含 package.json 的项目目录
+cd ~/PowerSafeAI/powersafe-ai
+# 启动开发服务，按终端 Local 后的地址打开页面
+npm run dev</code></pre>
+<h3>6. 按顺序检查交互</h3><ol><li>启动演示：扫描线出现，准备作业步骤高亮。</li><li>点击下一步：高亮移动到验电。</li><li>模拟未戴安全帽：显示告警，下一步按钮禁用。</li><li>解除模拟告警：提示恢复，可以继续推进。</li><li>暂停演示：扫描线隐藏，流程和告警操作暂停；继续演示后恢复。</li><li>推进到开展作业：下一步按钮禁用，防止越过最后一步。</li><li>重置：恢复初始状态，清空旧事件并显示重置事件。</li></ol>
+<h3>7. 检查构建</h3><p>另开终端执行以下命令，若有错误，按文件名和行号修正后重新执行。</p><pre><code># 进入项目目录
+cd ~/PowerSafeAI/powersafe-ai
+# 检查 TypeScript 类型并生成 dist 文件
+npm run build</code></pre><p>这套代码在浏览器内保存演示状态，刷新页面后会重新开始；没有真实摄像头输入、模型推理或作业规程判定。</p></section><section id="t06"><h2>T06 · 本地视频与连接摄像头</h2><p>在作业画面上方提供两个入口按钮：<strong>本地视频</strong>、<strong>连接摄像头</strong>。先用本地素材演示，后续可连接电脑内置或 USB 摄像头。</p><h3>1. 打开项目并备份</h3><p>在 VS Code 中打开 ~/PowerSafeAI/powersafe-ai，将 src/App.vue 和 src/style.css 复制一份备份。以下代码由你手动替换并保存。</p><h3>2. 完整替换 src/App.vue</h3><p>打开 src/App.vue，按 Command + A 全选，再粘贴下面的完整代码并保存。不要与前面章节的 template 拼接。</p><pre><code>&lt;script setup lang=&quot;ts&quot;&gt;
+import { computed, nextTick, onBeforeUnmount, ref } from &#x27;vue&#x27;
+
+// 两个按钮共用一个 video 元素，切换来源时释放旧资源。
+const videoElement = ref&lt;HTMLVideoElement | null&gt;(null)
+const fileInput = ref&lt;HTMLInputElement | null&gt;(null)
+const source = ref&lt;&#x27;none&#x27; | &#x27;local&#x27; | &#x27;camera&#x27;&gt;(&#x27;none&#x27;)
+const videoUrl = ref(&#x27;&#x27;)
+const fileName = ref(&#x27;&#x27;)
+const ready = ref(false)
+const connecting = ref(false)
+const error = ref(&#x27;&#x27;)
+const playback = ref(&#x27;未接入&#x27;)
+let cameraStream: MediaStream | null = null
+let requestId = 0 // 防止摄像头请求较慢时覆盖用户新选择的视频。
+const sourceName = computed(() =&gt; source.value === &#x27;local&#x27; ? &#x27;本地视频&#x27; : source.value === &#x27;camera&#x27; ? &#x27;摄像头&#x27; : &#x27;未接入&#x27;)
+
+function releaseSource() {
+  requestId++
+  const video = videoElement.value
+  if (video) {
+    video.pause()
+    video.srcObject = null
+    video.removeAttribute(&#x27;src&#x27;)
+    video.load()
+  }
+  // 停止摄像头轨道，释放设备，关闭摄像头使用指示。
+  cameraStream?.getTracks().forEach(track =&gt; track.stop())
+  cameraStream = null
+  if (videoUrl.value) URL.revokeObjectURL(videoUrl.value)
+  videoUrl.value = &#x27;&#x27;
+  fileName.value = &#x27;&#x27;
+  source.value = &#x27;none&#x27;
+  ready.value = false
+  connecting.value = false
+  error.value = &#x27;&#x27;
+  playback.value = &#x27;未接入&#x27;
+}
+async function selectLocal(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  input.value = &#x27;&#x27; // 再次选择同一文件也能触发 change。
+  if (!file) return // 取消选择时保留当前画面。
+  releaseSource()
+  source.value = &#x27;local&#x27;
+  fileName.value = file.name
+  videoUrl.value = URL.createObjectURL(file) // 只在本机读取，不上传。
+  playback.value = &#x27;正在加载&#x27;
+  // 等待 Vue 显示播放器后再绑定本地视频地址。
+  await nextTick()
+  if (videoElement.value &amp;&amp; source.value === &#x27;local&#x27;) {
+    videoElement.value.src = videoUrl.value
+    videoElement.value.load()
+  }
+}
+async function connectCamera() {
+  releaseSource()
+  if (!navigator.mediaDevices?.getUserMedia) {
+    error.value = &#x27;浏览器不支持摄像头访问，请使用本机 localhost 或 HTTPS 页面。&#x27;
+    return
+  }
+  const currentRequest = requestId
+  source.value = &#x27;camera&#x27;
+  connecting.value = true
+  playback.value = &#x27;等待摄像头授权&#x27;
+  try {
+    // 连接电脑内置或 USB 摄像头；本阶段不采集麦克风。
+    const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+    if (currentRequest !== requestId) {
+      stream.getTracks().forEach(track =&gt; track.stop())
+      return
+    }
+    cameraStream = stream
+    await nextTick()
+    if (currentRequest !== requestId) return
+    const video = videoElement.value
+    if (!video) throw new Error(&#x27;播放器未就绪&#x27;)
+    video.srcObject = stream // 摄像头流使用 srcObject，本地文件使用 src。
+    for (const track of stream.getVideoTracks()) {
+      track.onended = () =&gt; {
+        if (currentRequest !== requestId) return
+        releaseSource()
+        error.value = &#x27;摄像头已断开，请重新连接。&#x27;
+      }
+    }
+    await video.play()
+  } catch (cause) {
+    if (currentRequest !== requestId) return
+    const name = cause instanceof Error ? cause.name : &#x27;&#x27;
+    releaseSource()
+    error.value = name === &#x27;NotAllowedError&#x27; ? &#x27;摄像头权限未允许，请在浏览器中允许后重试。&#x27;
+      : name === &#x27;NotFoundError&#x27; ? &#x27;未找到摄像头，请检查设备连接。&#x27;
+      : name === &#x27;NotReadableError&#x27; ? &#x27;无法读取摄像头，可能正被其他应用占用。&#x27;
+      : &#x27;摄像头连接失败，请检查权限、设备或重新点击连接。&#x27;
+  } finally {
+    if (currentRequest === requestId) connecting.value = false
+  }
+}
+function loaded() {
+  if (source.value === &#x27;none&#x27;) return
+  ready.value = true
+  playback.value = &#x27;待播放&#x27;
+}
+function failed() {
+  if (source.value === &#x27;none&#x27;) return
+  const local = source.value === &#x27;local&#x27;
+  releaseSource()
+  error.value = local ? &#x27;视频无法播放，请尝试 MP4（H.264）格式。&#x27; : &#x27;摄像头画面无法播放，请重新连接。&#x27;
+}
+function setPlayback(state: string) {
+  if (source.value !== &#x27;none&#x27;) playback.value = state
+}
+onBeforeUnmount(releaseSource)
+&lt;/script&gt;
+
+&lt;template&gt;
+  &lt;main class=&quot;dashboard&quot;&gt;
+    &lt;header&gt;
+      &lt;div&gt;&lt;p class=&quot;eyebrow&quot;&gt;POWER SAFE AI&lt;/p&gt;&lt;h1&gt;电安智瞳 · 电力作业监测&lt;/h1&gt;&lt;p&gt;选择本地视频，或连接电脑摄像头。&lt;/p&gt;&lt;/div&gt;
+      &lt;span class=&quot;badge&quot;&gt;{{ sourceName }}&lt;/span&gt;
+    &lt;/header&gt;
+    &lt;section class=&quot;metrics&quot;&gt;
+      &lt;article&gt;&lt;span&gt;视频来源&lt;/span&gt;&lt;strong&gt;{{ sourceName }}&lt;/strong&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;span&gt;画面状态&lt;/span&gt;&lt;strong&gt;{{ ready ? &#x27;已接入&#x27; : connecting ? &#x27;连接中&#x27; : &#x27;未就绪&#x27; }}&lt;/strong&gt;&lt;/article&gt;
+      &lt;article&gt;&lt;span&gt;识别模型&lt;/span&gt;&lt;strong&gt;未接入&lt;/strong&gt;&lt;/article&gt;
+    &lt;/section&gt;
+    &lt;section class=&quot;workspace&quot;&gt;
+      &lt;article class=&quot;panel&quot;&gt;
+        &lt;h2&gt;作业画面&lt;/h2&gt;
+        &lt;div class=&quot;video-actions&quot;&gt;
+          &lt;!-- 两个入口按钮：分别打开文件选择器和请求摄像头。 --&gt;
+          &lt;button :class=&quot;{ selected: source === &#x27;local&#x27; }&quot; @click=&quot;fileInput?.click()&quot;&gt;本地视频&lt;/button&gt;
+          &lt;button :class=&quot;{ selected: source === &#x27;camera&#x27; }&quot; :disabled=&quot;connecting&quot; @click=&quot;connectCamera&quot;&gt;{{ connecting ? &#x27;连接中…&#x27; : &#x27;连接摄像头&#x27; }}&lt;/button&gt;
+          &lt;input ref=&quot;fileInput&quot; type=&quot;file&quot; accept=&quot;video/*,.mp4,.webm,.mov&quot; hidden @change=&quot;selectLocal&quot; /&gt;
+          &lt;button v-if=&quot;source !== &#x27;none&#x27;&quot; class=&quot;secondary&quot; @click=&quot;releaseSource&quot;&gt;{{ source === &#x27;camera&#x27; ? &#x27;断开摄像头&#x27; : &#x27;移除视频&#x27; }}&lt;/button&gt;
+        &lt;/div&gt;
+        &lt;!-- 摄像头静音避免回声；本地视频保留原声，手动点击播放。 --&gt;
+        &lt;video v-show=&quot;source !== &#x27;none&#x27;&quot; ref=&quot;videoElement&quot; class=&quot;local-video&quot;
+          controls playsinline preload=&quot;metadata&quot; :muted=&quot;source === &#x27;camera&#x27;&quot;
+          @loadedmetadata=&quot;loaded&quot; @error=&quot;failed&quot; @play=&quot;setPlayback(&#x27;播放中&#x27;)&quot;
+          @pause=&quot;setPlayback(&#x27;已暂停&#x27;)&quot; @ended=&quot;setPlayback(&#x27;播放结束&#x27;)&quot;&gt;&lt;/video&gt;
+        &lt;div v-if=&quot;source === &#x27;none&#x27;&quot; class=&quot;video-placeholder&quot;&gt;请选择“本地视频”或“连接摄像头”。&lt;/div&gt;
+        &lt;p v-if=&quot;fileName&quot; class=&quot;file-name&quot;&gt;文件：{{ fileName }}&lt;/p&gt;
+        &lt;p role=&quot;status&quot;&gt;播放状态：{{ playback }}&lt;/p&gt;
+        &lt;p v-if=&quot;error&quot; class=&quot;video-error&quot; role=&quot;alert&quot;&gt;{{ error }}&lt;/p&gt;
+        &lt;p&gt;当前只显示视频画面，行为识别模型尚未接入。&lt;/p&gt;
+      &lt;/article&gt;
+      &lt;aside class=&quot;panel&quot;&gt;
+        &lt;h2&gt;使用方法&lt;/h2&gt;
+        &lt;ol&gt;&lt;li&gt;本地视频：选择电脑中的视频，再点击播放器的播放按钮。&lt;/li&gt;&lt;li&gt;连接摄像头：允许浏览器使用摄像头，显示实时画面。&lt;/li&gt;&lt;li&gt;切换来源时，旧视频和摄像头连接会自动释放。&lt;/li&gt;&lt;/ol&gt;
+        &lt;p&gt;此处连接的是电脑内置或 USB 摄像头。网络摄像头的 RTSP 地址需要另行转换接入。&lt;/p&gt;
+      &lt;/aside&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+&lt;/template&gt;
+</code></pre><h3>3. 完整替换 src/style.css</h3><p>替换下面的完整样式并保存，src/main.ts 中保留 import './style.css'。</p><pre><code>/* 让元素声明的宽度包含内边距和边框，便于控制布局。 */
+* { box-sizing: border-box; }
+/* 设置整页背景、文字颜色和字体。 */
+body {
+  margin: 0;
+  background: #0b1425;
+  color: #e7eef8;
+  font-family: -apple-system, BlinkMacSystemFont, &quot;PingFang SC&quot;, sans-serif;
+}
+/* 限制页面最大宽度并居中，四周保留空隙。 */
+.dashboard { max-width: 1200px; margin: auto; padding: 32px 24px; }
+/* Flex 布局让标题与演示标记横向排列。 */
+header { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+/* 设置主标题和区域标题大小。 */
+h1 { font-size: 28px; }
+h2 { font-size: 20px; }
+/* 说明文字使用较柔和的颜色，并增加行距。 */
+p, li { color: #aebed3; line-height: 1.8; }
+/* 页眉英文标签与模拟演示标记的装饰样式。 */
+.eyebrow { color: #57d4cd; letter-spacing: 3px; }
+.badge { padding: 8px 16px; background: #173b44; color: #77e4dd; border-radius: 20px; white-space: nowrap; }
+/* Grid 将三张信息卡片分成等宽的三列。 */
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0; }
+/* 信息卡片和内容面板共用背景、边框、内边距与圆角。 */
+.metrics article, .panel { padding: 24px; background: #152238; border: 1px solid #2c3c54; border-radius: 14px; }
+/* 卡片标签与数值各占一行，突出下方数值。 */
+.metrics span { display: block; color: #aebed3; }
+.metrics strong { display: block; margin-top: 12px; font-size: 24px; }
+/* 主体分为两列，左侧宽度约为右侧的两倍。 */
+.workspace { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+/* 视频占位区域；grid 的 place-items 将提示文字居中。 */
+.video-placeholder { min-height: 280px; display: grid; place-items: center; padding: 20px; background: #080e19; border: 1px dashed #45607d; color: #aebed3; }
+/* 按钮的颜色、尺寸、圆角，以及鼠标悬停时的手形指针。 */
+button { margin-top: 20px; padding: 12px 24px; border: 0; border-radius: 8px; background: #59d8ce; color: #09272d; cursor: pointer; font: inherit; }
+/* 当窗口宽度不超过 760px 时，改用单列布局以适应窄屏。 */
+@media (max-width: 760px) {
+  header { align-items: flex-start; flex-direction: column; }
+  .metrics, .workspace { grid-template-columns: 1fr; }
+}
+/* 本地视频播放器：保持原始比例，不裁掉作业画面。 */
+.local-video { display: block; width: 100%; max-height: 560px; aspect-ratio: 16 / 9; object-fit: contain; background: #080e19; border-radius: 8px; }
+.video-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.video-actions button { margin: 0; }
+.file-picker { position: relative; display: inline-block; padding: 12px 24px; background: #59d8ce; color: #09272d; border-radius: 8px; cursor: pointer; overflow: hidden; }
+.file-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-picker:focus-within { outline: 3px solid #e7eef8; outline-offset: 3px; }
+button.secondary { background: #293e58; color: #e7eef8; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.file-name { overflow-wrap: anywhere; }
+.video-error { color: #ffb39e; }
+.workspace &gt; * { min-width: 0; }
+
+/* 高亮当前的视频来源入口。 */
+.video-actions button.selected { outline: 2px solid #e7eef8; outline-offset: 3px; }
+</code></pre><h3>4. 使用“本地视频”按钮</h3><ol><li>打开开发服务的项目页面，点击“本地视频”。</li><li>选择电脑中的 MP4（H.264）文件，再在播放器中点击播放。</li><li>可暂停、拖动进度、调节音量或全屏。</li><li>再次点击“本地视频”可切换素材；取消选择会保留原画面。</li></ol><h3>5. 使用“连接摄像头”按钮</h3><ol><li>在 Mac 本机 localhost 项目页面点击“连接摄像头”。</li><li>浏览器询问时允许使用摄像头；如 macOS 也询问权限，允许当前浏览器访问摄像头。</li><li>允许后显示实时画面；点击“断开摄像头”可释放设备。</li><li>摄像头被拒绝、未连接或被其他程序占用时，根据页面提示处理后重试。</li></ol><p>这里接入电脑内置或 USB 摄像头，不采集麦克风。若后续使用网络摄像头的 RTSP 地址，需要增加转换服务，不能直接填入此按钮播放。局域网 HTTP 地址通常不能申请摄像头权限，应使用本机 localhost 或 HTTPS。</p><h3>6. 检查来源切换</h3><p>依次检查：本地视频 → 摄像头 → 本地视频。切回本地视频后，摄像头应释放；刷新页面后重新选择或连接。两个入口共用一个播放器，均仅提供画面输入。</p><h3>7. 检查构建</h3><pre><code># 另开终端进入项目目录
+cd ~/PowerSafeAI/powersafe-ai
+# 检查类型并生成 dist
+npm run build</code></pre></section></main></body></html>
