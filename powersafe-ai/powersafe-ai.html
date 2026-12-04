@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>电安智瞳 · 电力作业监测</title>
+  <style>
+/* 让元素声明的宽度包含内边距和边框，便于控制布局。 */
+* { box-sizing: border-box; }
+/* 设置整页背景、文字颜色和字体。 */
+body {
+  margin: 0;
+  background: #0b1425;
+  color: #e7eef8;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+}
+/* 限制页面最大宽度并居中，四周保留空隙。 */
+.dashboard { max-width: 1200px; margin: auto; padding: 32px 24px; }
+/* Flex 布局让标题与演示标记横向排列。 */
+header { display: flex; justify-content: space-between; align-items: center; gap: 20px; }
+/* 设置主标题和区域标题大小。 */
+h1 { font-size: 28px; }
+h2 { font-size: 20px; }
+/* 说明文字使用较柔和的颜色，并增加行距。 */
+p, li { color: #aebed3; line-height: 1.8; }
+/* 页眉英文标签与模拟演示标记的装饰样式。 */
+.eyebrow { color: #57d4cd; letter-spacing: 3px; }
+.badge { padding: 8px 16px; background: #173b44; color: #77e4dd; border-radius: 20px; white-space: nowrap; }
+/* Grid 将三张信息卡片分成等宽的三列。 */
+.metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0; }
+/* 信息卡片和内容面板共用背景、边框、内边距与圆角。 */
+.metrics article, .panel { padding: 24px; background: #152238; border: 1px solid #2c3c54; border-radius: 14px; }
+/* 卡片标签与数值各占一行，突出下方数值。 */
+.metrics span { display: block; color: #aebed3; }
+.metrics strong { display: block; margin-top: 12px; font-size: 24px; }
+/* 主体分为两列，左侧宽度约为右侧的两倍。 */
+.workspace { display: grid; grid-template-columns: 2fr 1fr; gap: 20px; }
+/* 视频占位区域；grid 的 place-items 将提示文字居中。 */
+.video-placeholder { min-height: 280px; display: grid; place-items: center; padding: 20px; background: #080e19; border: 1px dashed #45607d; color: #aebed3; }
+/* 按钮的颜色、尺寸、圆角，以及鼠标悬停时的手形指针。 */
+button { margin-top: 20px; padding: 12px 24px; border: 0; border-radius: 8px; background: #59d8ce; color: #09272d; cursor: pointer; font: inherit; }
+/* 当窗口宽度不超过 760px 时，改用单列布局以适应窄屏。 */
+@media (max-width: 760px) {
+  header { align-items: flex-start; flex-direction: column; }
+  .metrics, .workspace { grid-template-columns: 1fr; }
+}
+/* 本地视频播放器：保持原始比例，不裁掉作业画面。 */
+.local-video { display: block; width: 100%; max-height: 560px; aspect-ratio: 16 / 9; object-fit: contain; background: #080e19; border-radius: 8px; }
+.video-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 16px; }
+.video-actions button { margin: 0; }
+.file-picker { position: relative; display: inline-block; padding: 12px 24px; background: #59d8ce; color: #09272d; border-radius: 8px; cursor: pointer; overflow: hidden; }
+.file-picker input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.file-picker:focus-within { outline: 3px solid #e7eef8; outline-offset: 3px; }
+button.secondary { background: #293e58; color: #e7eef8; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.file-name { overflow-wrap: anywhere; }
+.video-error { color: #ffb39e; }
+.workspace > * { min-width: 0; }
+
+/* 高亮当前的视频来源入口。 */
+.video-actions button.selected { outline: 2px solid #e7eef8; outline-offset: 3px; }
+
+.video-frame { position: relative; }
+.pose-summary { display: inline !important; }
+.pose-inspector { margin-top: 20px; }
+.pose-inspector summary { cursor: pointer; font-weight: 650; }
+.pose-data { max-height: 20rem; overflow: auto; padding: 12px; background: #080e19; border-radius: 8px; }
+.pose-layer { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.ppe-status { font-size: 14px; }
+.fall-banner { position: absolute; top: 12px; left: 12px; padding: 8px 12px; border-radius: 6px; background: #a02c25; color: #fff; font-weight: 650; pointer-events: none; }
+.fall-monitor { margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #2c3c54; }
+.fall-monitor p, .fall-monitor ol { margin: 8px 0; }
+#fall-state { color: #e7eef8; font-weight: 650; }
+.fall-actions { margin: 12px 0; padding: 12px; background: #301f2a; border: 1px solid #9a5a62; border-radius: 8px; }
+.fall-actions p { margin: 0 0 8px; color: #ffddd8; font-size: 14px; }
+.fall-acknowledge { max-width: 100%; margin: 0; padding: 10px 14px; background: #ad3b43; color: #fff; font-weight: 650; }
+.fall-acknowledge:hover { background: #ba414a; }
+.fall-acknowledge:focus-visible { outline: 2px solid #ffddd8; outline-offset: 3px; }
+#fall-events { padding-left: 22px; font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <main class="dashboard">
+    <header>
+      <div>
+        <p class="eyebrow">POWER SAFE AI</p>
+        <h1>电安智瞳 · 电力作业监测</h1>
+        <p>选择本地视频，或连接电脑摄像头。</p>
+      </div>
+    </header>
+
+    <section class="metrics" aria-label="监测状态">
+      <article><span>视频来源</span><strong id="source-name">未接入</strong></article>
+      <article><span>画面状态</span><strong id="video-state">未就绪</strong></article>
+      <article><span>MediaPipe 人体骨架</span><strong><span id="pose-state" class="pose-summary">未开启</span><small id="pose-count"></small></strong></article>
+    </section>
+
+    <section class="workspace">
+      <article class="panel">
+        <h2>作业画面</h2>
+        <div class="video-actions">
+          <button id="choose-file" type="button">本地视频</button>
+          <button id="connect-camera" type="button">连接摄像头</button>
+          <button id="disconnect" type="button" class="secondary" hidden>断开摄像头</button>
+          <button id="toggle-pose" type="button" class="secondary" aria-pressed="false">开启骨架识别</button>
+          <button id="toggle-person" type="button" class="secondary" aria-pressed="false">开启人员检测</button>
+          <button id="toggle-ppe" type="button" class="secondary" aria-pressed="false">开启安全帽／手套检测</button>
+          <button id="toggle-glove" type="button" class="secondary" aria-pressed="false">开启独立手套检测</button>
+          <input id="file-input" type="file" accept="video/*,.mp4,.webm,.mov" hidden>
+        </div>
+        <div class="video-frame">
+          <video id="video" class="local-video" controls playsinline preload="metadata" hidden></video>
+          <canvas id="ppe-layer" class="pose-layer" aria-hidden="true"></canvas>
+          <canvas id="pose-layer" class="pose-layer" aria-hidden="true"></canvas>
+          <span class="fall-banner" id="fall-banner" aria-hidden="true" hidden>疑似倒地</span>
+        </div>
+        <div id="placeholder" class="video-placeholder">请选择“本地视频”或“连接摄像头”。</div>
+        <p id="file-name" class="file-name" hidden></p>
+        <p id="playback" role="status">播放状态：未接入</p>
+        <p id="ppe-state" class="ppe-status" role="status">人员与装备检测未开启</p>
+        <p id="video-error" class="video-error" role="alert" hidden></p>
+      </article>
+
+      <aside class="panel">
+        <section class="fall-monitor" aria-labelledby="fall-heading">
+          <h2 id="fall-heading">倒地监测</h2>
+          <p id="fall-state" role="status">未开启</p>
+          <div class="fall-actions" id="fall-actions" hidden>
+            <p id="fall-ack-hint">核实现场安全后解除告警。</p>
+            <button id="fall-acknowledge" class="fall-acknowledge" type="button" aria-describedby="fall-ack-hint">确认安全并解除</button>
+          </div>
+          <p id="fall-events-empty">暂无告警记录</p>
+          <ol id="fall-events" aria-label="最近的疑似倒地告警" hidden></ol>
+        </section>
+        <h2>使用方法</h2>
+        <ol>
+          <li>本地视频：先选择视频，开启骨架识别，再从片头播放。</li>
+          <li>连接摄像头：在浏览器中允许访问电脑内置或 USB 摄像头。</li>
+          <li>切换来源或关闭页面会释放摄像头。</li>
+        </ol>
+        <p>开启骨架识别后同步监测疑似倒地。视频和推理均在本机运行。</p>
+        <p><a href="https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task" style="color: #77e4dd">下载官方模型</a></p>
+      </aside>
+    </section>
+    <details class="panel pose-inspector" id="pose-inspector">
+      <summary>骨架数据</summary>
+      <p>当前帧的识别人数、推理耗时及每人的 33 个关键点。X、Y 为归一化画面坐标，Z 为相对深度。</p>
+      <pre class="pose-data" id="pose-data">开启骨架识别后显示数据。</pre>
+    </details>
+  </main>
+  <script>
+'use strict'
+
+const video = document.getElementById('video')
+const fileInput = document.getElementById('file-input')
+const chooseFile = document.getElementById('choose-file')
+const connectButton = document.getElementById('connect-camera')
+const disconnectButton = document.getElementById('disconnect')
+const sourceName = document.getElementById('source-name')
+const videoState = document.getElementById('video-state')
+const placeholder = document.getElementById('placeholder')
+const fileNameLabel = document.getElementById('file-name')
+const playbackLabel = document.getElementById('playback')
+const errorLabel = document.getElementById('video-error')
+
+const sourceNames = { none: '未接入', local: '本地视频', camera: '摄像头' }
+const cameraErrors = {
+  NotAllowedError: '摄像头权限未允许。请检查 Chrome 和 macOS 的摄像头权限后重试。',
+  NotFoundError: '未找到摄像头，请检查设备连接。',
+  NotReadableError: '无法读取摄像头，请检查它是否正被其他应用占用。',
+}
+
+let source = 'none'
+let stream = null
+let videoUrl = ''
+let fileName = ''
+let playback = '未接入'
+let ready = false
+let connecting = false
+let requestId = 0
+
+function render() {
+  const attached = source !== 'none'
+  sourceName.textContent = sourceNames[source]
+  videoState.textContent = ready ? '已接入' : connecting ? '连接中' : '未就绪'
+  chooseFile.classList.toggle('selected', source === 'local')
+  connectButton.classList.toggle('selected', source === 'camera')
+  connectButton.disabled = connecting
+  connectButton.textContent = connecting ? '连接中…' : '连接摄像头'
+  disconnectButton.hidden = !attached
+  disconnectButton.textContent = source === 'camera' ? '断开摄像头' : '移除视频'
+  video.hidden = !attached
+  placeholder.hidden = attached
+  fileNameLabel.hidden = !fileName
+  fileNameLabel.textContent = fileName ? `文件：${fileName}` : ''
+  playbackLabel.textContent = `播放状态：${playback}`
+}
+
+function showError(message) {
+  errorLabel.textContent = message
+  errorLabel.hidden = !message
+}
+
+function releaseSource() {
+  requestId++
+  source = 'none'
+  video.pause()
+  video.srcObject = null
+  video.removeAttribute('src')
+  video.load()
+  stream?.getTracks().forEach(track => track.stop())
+  if (videoUrl) URL.revokeObjectURL(videoUrl)
+  stream = null
+  videoUrl = ''
+  fileName = ''
+  playback = '未接入'
+  ready = false
+  connecting = false
+  showError('')
+  render()
+}
+
+function selectLocal() {
+  const file = fileInput.files?.[0]
+  fileInput.value = ''
+  if (!file) return
+
+  releaseSource()
+  source = 'local'
+  fileName = file.name
+  videoUrl = URL.createObjectURL(file)
+  video.muted = false
+  video.src = videoUrl
+  playback = '正在加载'
+  render()
+}
+
+async function connectCamera() {
+  if (connecting) return
+
+  releaseSource()
+  if (!navigator.mediaDevices?.getUserMedia) {
+    showError('当前浏览器无法访问摄像头，请在最新版 Chrome 中打开此页面。')
+    return
+  }
+
+  const currentRequest = requestId
+  source = 'camera'
+  connecting = true
+  playback = '等待摄像头授权'
+  render()
+
+  try {
+    const nextStream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false })
+    if (currentRequest !== requestId) {
+      nextStream.getTracks().forEach(track => track.stop())
+      return
+    }
+
+    stream = nextStream
+    for (const track of stream.getVideoTracks()) {
+      track.addEventListener('ended', () => {
+        if (currentRequest !== requestId) return
+        releaseSource()
+        showError('摄像头已断开，请重新连接。')
+      }, { once: true })
+    }
+    video.muted = true
+    video.srcObject = stream
+    await video.play()
+  } catch (error) {
+    if (currentRequest !== requestId) return
+    releaseSource()
+    showError(cameraErrors[error?.name] ?? '摄像头连接失败，请检查权限或设备连接。')
+  } finally {
+    if (currentRequest === requestId) {
+      connecting = false
+      render()
+    }
+  }
+}
+
+chooseFile.addEventListener('click', () => fileInput.click())
+fileInput.addEventListener('change', selectLocal)
+connectButton.addEventListener('click', connectCamera)
+disconnectButton.addEventListener('click', releaseSource)
+window.addEventListener('pagehide', releaseSource)
+
+video.addEventListener('loadedmetadata', () => {
+  if (source === 'none') return
+  ready = true
+  playback = video.paused ? '待播放' : '播放中'
+  render()
+})
+video.addEventListener('error', () => {
+  if (source === 'none' || !video.error) return
+  const local = source === 'local'
+  releaseSource()
+  showError(local ? '视频无法播放，请尝试 MP4（H.264）格式。' : '摄像头画面无法播放，请重新连接。')
+})
+for (const [event, label] of Object.entries({ playing: '播放中', pause: '已暂停', ended: '播放结束' })) {
+  video.addEventListener(event, () => {
+    if (!ready) return
+    playback = label
+    render()
+  })
+}
+
+if (location.protocol !== 'file:') {
+  import('./monitoring/pose-monitor.js').catch(() => {
+    document.getElementById('fall-state').textContent = '监测模块加载失败，请重启本机服务。'
+  })
+}
+  </script>
+  <script src="./pose.js"></script>
+  <script src="./ppe.js"></script>
+</body>
+</html>
