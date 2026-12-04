@@ -1,0 +1,6 @@
+.DS_Store
+__MACOSX/
+*.zip
+.env
+.env.*
+/视频/
